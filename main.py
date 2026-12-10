@@ -5,8 +5,9 @@ watching it for four billion years, to /output/entry.txt.
 
 The competition gate requires /output/entry.txt to be UTF-8 text of
 1 to 140 characters, not only whitespace. This program validates the
-line against that gate before writing it, and writes it with no
-trailing newline.
+line against that gate before writing it, writes it with no trailing
+newline, and reads it back to confirm the file on disk is exactly
+the line it intended to write.
 """
 
 import os
@@ -33,6 +34,10 @@ def main():
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
+    with open("/output/entry.txt", "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != TEXT:
+        raise ValueError("verification failed: /output/entry.txt differs from TEXT")
 
 
 if __name__ == "__main__":
